@@ -9,10 +9,21 @@
       };
       url = "github:nix-community/emacs-overlay";
     };
+    fenix = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/fenix";
+    };
     flake-parts.url = "github:hercules-ci/flake-parts";
     git-hooks-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:cachix/git-hooks.nix";
+    };
+    naersk = {
+      inputs = {
+        fenix.follows = "fenix";
+        nixpkgs.follows = "nixpkgs";
+      };
+      url = "github:nmattia/naersk";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-24.11";
@@ -82,6 +93,7 @@
         _module.args.pkgs = import nixpkgs {
           overlays = [
             inputs.emacs-overlay.overlay
+            inputs.fenix.overlays.default
             self.overlays.default
           ];
           inherit system;
@@ -94,6 +106,8 @@
             ];
           };
 
+          RUST_BACKTRACE = 1;
+
           inputsFrom = [
             config.pre-commit.devShell
             self'.packages.creating-rhythms
@@ -102,6 +116,15 @@
           nativeBuildInputs = with pkgs; [
             abcmidi
             cabal-install
+            (
+              fenix.complete.withComponents [
+                "cargo"
+                "clippy"
+                "rust-src"
+                "rustc"
+                "rustfmt"
+              ]
+            )
             ghc
             ghcid
             haskellPackages.doctest
@@ -112,6 +135,7 @@
             haskellPackages.pointfree
             myEmacs
             nixd
+            rust-analyzer-nightly
             timidity
           ];
 
