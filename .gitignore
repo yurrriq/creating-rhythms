@@ -27,3 +27,8 @@ cabal.project.local~
 # *.cabal
 result*
 /docs/
+
+
+# Added by cargo
+
+/target

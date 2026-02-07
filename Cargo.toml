@@ -1,0 +1,17 @@
+[package]
+name = "creating-rhythms"
+version = "0.1.0"
+authors = ["Eric Bailey <eric@ericb.me>"]
+edition = "2024"
+# description = ""
+repository = "https://github.com/yurrriq/creating-rhythms"
+license = "MIT"
+# license-file = "LICENSE"
+categories = ["multimedia::audio"]
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
