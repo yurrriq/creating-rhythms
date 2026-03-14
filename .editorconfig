@@ -11,6 +11,9 @@ insert_final_newline = true
 [*.c]
 indent_size = 2
 
+[*.rs]
+indent_size = 4
+
 [{compam,neckam,partam}.c]
 indent_size = unset
 

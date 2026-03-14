@@ -1,0 +1,101 @@
+use std::sync::Arc;
+
+use nih_plug::prelude::*;
+
+pub mod necklace;
+
+// use crate::necklace::*;
+
+pub struct CreatingRhythms {
+    params: Arc<CreatingRhythmsParams>,
+}
+
+#[derive(Params)]
+struct CreatingRhythmsParams {
+    #[id = "num_steps"]
+    num_steps: IntParam,
+
+    #[id = "pattern_index"]
+    pattern_index: IntParam,
+}
+
+impl Default for CreatingRhythms {
+    fn default() -> Self {
+        Self {
+            params: Arc::new(CreatingRhythmsParams::default()),
+        }
+    }
+}
+
+impl Default for CreatingRhythmsParams {
+    fn default() -> Self {
+        Self {
+            num_steps:     IntParam::new(
+                "Steps",
+                8,
+                IntRange::Linear { min: 2, max: 24 },
+            ),
+            pattern_index: IntParam::new(
+                "Pattern",
+                1,
+                IntRange::Linear { min: 0, max: 4115 },
+            ),
+        }
+    }
+}
+
+impl Plugin for CreatingRhythms {
+    type BackgroundTask = ();
+    type SysExMessage = ();
+
+    const AUDIO_IO_LAYOUTS: &'static [AudioIOLayout] = &[];
+    const EMAIL: &'static str = "eric@ericb.me";
+    const MIDI_INPUT: MidiConfig = MidiConfig::None;
+    const MIDI_OUTPUT: MidiConfig = MidiConfig::Basic;
+    const NAME: &'static str = "Creating Rhythms";
+    // const SAMPLE_ACCURATE_AUTOMATION: bool = true;
+    const URL: &'static str = env!("CARGO_PKG_REPOSITORY");
+    const VENDOR: &'static str = "Electric Wizardry, LLC";
+    const VERSION: &'static str = env!("CARGO_PKG_VERSION");
+
+    fn params(&self) -> Arc<dyn Params> {
+        self.params.clone()
+    }
+
+    fn process(
+        &mut self,
+        _buffer: &mut Buffer,
+        _aux: &mut AuxiliaryBuffers,
+        context: &mut impl ProcessContext<Self>,
+    ) -> ProcessStatus {
+        if !context.transport().playing {
+            return ProcessStatus::Normal;
+        }
+
+        // let sample_position_start = context.transport().pos_beats();
+
+        // for channel_samples in 0..buffer.samples() {
+        //     for sample in channel_samples {}
+        // }
+
+        ProcessStatus::Normal
+    }
+
+    fn deactivate(&mut self) {}
+}
+
+impl ClapPlugin for CreatingRhythms {
+    const CLAP_DESCRIPTION: Option<&'static str> =
+        Some("Creating rhythms from binary necklaces");
+    const CLAP_FEATURES: &'static [ClapFeature] =
+        &[ClapFeature::NoteEffect, ClapFeature::DrumMachine];
+    const CLAP_ID: &'static str = "com.electric-wizardry.creating-rhythms";
+    const CLAP_MANUAL_URL: Option<&'static str> = None;
+    const CLAP_SUPPORT_URL: Option<&'static str> = None;
+}
+
+impl Vst3Plugin for CreatingRhythms {
+    const VST3_CLASS_ID: [u8; 16] = *b"CreatingRhythms_";
+    const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] =
+        &[Vst3SubCategory::Instrument, Vst3SubCategory::Drum];
+}

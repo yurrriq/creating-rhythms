@@ -11,7 +11,13 @@ categories = ["multimedia::audio"]
 publish = false
 
 [lib]
-crate-type = ["cdylib"]
+# crate-type = ["cdylib"]
+name = "creating_rhythms"
+
+[[bin]]
+name = "neck"
+path = "bin/neck.rs"
 
 [dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+num-traits = "0.2.19"
