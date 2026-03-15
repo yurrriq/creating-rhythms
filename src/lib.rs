@@ -4,10 +4,11 @@ use nih_plug::prelude::*;
 
 pub mod necklace;
 
-// use crate::necklace::*;
+use crate::necklace::*;
 
 pub struct CreatingRhythms {
-    params: Arc<CreatingRhythmsParams>,
+    params:    Arc<CreatingRhythmsParams>,
+    necklaces: Vec<Necklace<u64>>,
 }
 
 #[derive(Params)]
@@ -22,7 +23,11 @@ struct CreatingRhythmsParams {
 impl Default for CreatingRhythms {
     fn default() -> Self {
         Self {
-            params: Arc::new(CreatingRhythmsParams::default()),
+            params:    Arc::new(CreatingRhythmsParams::default()),
+            necklaces: NecklaceIterator::<u64>::new(
+                CreatingRhythmsParams::default().num_steps.value() as usize,
+            )
+            .collect(),
         }
     }
 }
@@ -64,19 +69,46 @@ impl Plugin for CreatingRhythms {
 
     fn process(
         &mut self,
-        _buffer: &mut Buffer,
+        buffer: &mut Buffer,
         _aux: &mut AuxiliaryBuffers,
         context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
+        let n = self.params.num_steps.value() as usize;
+        let pattern_index = self.params.pattern_index.value() as usize;
+        if self.necklaces.len() != n {
+            self.necklaces = NecklaceIterator::<u64>::new(n).collect();
+        }
+
         if !context.transport().playing {
             return ProcessStatus::Normal;
         }
 
-        // let sample_position_start = context.transport().pos_beats();
+        let sample_position_start =
+            context.transport().pos_samples().unwrap_or(0);
 
-        // for channel_samples in 0..buffer.samples() {
-        //     for sample in channel_samples {}
-        // }
+        for i in 0..buffer.samples() {
+            let sample_position =
+                ((sample_position_start + i as i64) % (n as i64)) as usize;
+            let necklace = &self.necklaces[pattern_index];
+
+            if necklace.is_onset_at(sample_position) {
+                context.send_event(NoteEvent::NoteOn {
+                    timing:   sample_position as u32,
+                    voice_id: None,
+                    channel:  0,
+                    note:     60,
+                    velocity: 0.5,
+                });
+            } else {
+                context.send_event(NoteEvent::NoteOff {
+                    timing:   sample_position as u32,
+                    voice_id: None,
+                    channel:  0,
+                    note:     60,
+                    velocity: 0.5,
+                });
+            }
+        }
 
         ProcessStatus::Normal
     }
@@ -99,3 +131,6 @@ impl Vst3Plugin for CreatingRhythms {
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] =
         &[Vst3SubCategory::Instrument, Vst3SubCategory::Drum];
 }
+
+nih_export_clap!(CreatingRhythms);
+nih_export_vst3!(CreatingRhythms);

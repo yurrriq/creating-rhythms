@@ -1,5 +1,5 @@
 [package]
-name = "creating-rhythms"
+name = "creating_rhythms"
 version = "0.1.0"
 authors = ["Eric Bailey <eric@ericb.me>"]
 edition = "2024"
@@ -11,13 +11,18 @@ categories = ["multimedia::audio"]
 publish = false
 
 [lib]
-# crate-type = ["cdylib"]
+crate-type = ["cdylib"]
 name = "creating_rhythms"
 
-[[bin]]
-name = "neck"
-path = "bin/neck.rs"
+# [[bin]]
+# name = "neck"
+# path = "bin/neck.rs"
 
 [dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
 num-traits = "0.2.19"
+
+[workspace]
+members = [
+  "xtask",
+]

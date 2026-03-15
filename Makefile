@@ -15,3 +15,6 @@ docs:
 	xargs -I% find % -name html | \
 	xargs -I% cp -r % $@
 	chmod -R +w $@
+
+rust:
+	cargo xtask bundle creating_rhythms --release
