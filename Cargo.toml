@@ -19,8 +19,10 @@ name = "creating_rhythms"
 # path = "bin/neck.rs"
 
 [dependencies]
+divisors = "0.2.1"
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
 num-traits = "0.2.19"
+number-theory = "0.0.26"
 
 [workspace]
 members = [

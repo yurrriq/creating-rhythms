@@ -1,7 +1,10 @@
 use std::fmt;
 use std::fmt::{Binary, Display};
+use std::ops::{Add, Div};
 
+use divisors;
 use num_traits::{PrimInt, Unsigned};
+use number_theory::NumberTheory;
 
 #[derive(Debug)]
 pub struct Necklace<T> {
@@ -120,4 +123,26 @@ where
 
         None
     }
+}
+
+// https://oeis.org/A000031
+pub fn num_necklaces(length: usize) -> usize {
+    if length == 0 {
+        return 1;
+    }
+
+    divisors::get_divisors(length)
+        .iter()
+        .map(|&d| d.euler_totient() * (1 << (length / d)))
+        .sum::<usize>()
+        .add(1 << length)
+        .add(2 * length.euler_totient())
+        .div(length)
+}
+
+#[test]
+fn test_num_necklaces() {
+    assert_eq!(num_necklaces(0_usize), 1);
+    assert_eq!(num_necklaces(4_usize), 6);
+    assert_eq!(num_necklaces(24_usize), 699252);
 }
