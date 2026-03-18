@@ -143,6 +143,8 @@ pub fn num_necklaces(length: usize) -> usize {
 #[test]
 fn test_num_necklaces() {
     assert_eq!(num_necklaces(0_usize), 1);
+    assert_eq!(num_necklaces(2_usize), 4);
     assert_eq!(num_necklaces(4_usize), 6);
-    assert_eq!(num_necklaces(24_usize), 699252);
+    assert_eq!(num_necklaces(8_usize), 36);
+    assert_eq!(num_necklaces(16_usize), 4116);
 }

@@ -38,12 +38,15 @@ impl Default for CreatingRhythmsParams {
             num_steps:     IntParam::new(
                 "Steps",
                 8,
-                IntRange::Linear { min: 2, max: 24 },
+                IntRange::Linear { min: 2, max: 16 },
             ),
             pattern_index: IntParam::new(
                 "Pattern",
-                1,
-                IntRange::Linear { min: 0, max: 4115 },
+                4,
+                IntRange::Linear {
+                    min: 0,
+                    max: (num_necklaces(8) - 1) as i32,
+                },
             ),
         }
     }
@@ -58,7 +61,7 @@ impl Plugin for CreatingRhythms {
     const MIDI_INPUT: MidiConfig = MidiConfig::None;
     const MIDI_OUTPUT: MidiConfig = MidiConfig::Basic;
     const NAME: &'static str = "Creating Rhythms";
-    // const SAMPLE_ACCURATE_AUTOMATION: bool = true;
+    const SAMPLE_ACCURATE_AUTOMATION: bool = true;
     const URL: &'static str = env!("CARGO_PKG_REPOSITORY");
     const VENDOR: &'static str = "Electric Wizardry, LLC";
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
@@ -77,35 +80,69 @@ impl Plugin for CreatingRhythms {
         let pattern_index = self.params.pattern_index.value() as usize;
         if self.necklaces.len() != n {
             self.necklaces = NecklaceIterator::<u64>::new(n).collect();
+            self.params = Arc::new(CreatingRhythmsParams {
+                num_steps:     IntParam::new(
+                    "Steps",
+                    n as i32,
+                    IntRange::Linear { min: 2, max: 16 },
+                ),
+                pattern_index: IntParam::new(
+                    "Pattern",
+                    1,
+                    IntRange::Linear {
+                        min: 0,
+                        max: (num_necklaces(n) - 1) as i32,
+                    },
+                ),
+            })
         }
 
         if !context.transport().playing {
             return ProcessStatus::Normal;
         }
 
+        let tempo = context.transport().tempo.unwrap_or(120.0);
+        let sample_rate = context.transport().sample_rate;
         let sample_position_start =
             context.transport().pos_samples().unwrap_or(0);
+        let necklace = &self.necklaces[pattern_index];
+
+        // FIXME
+        let step_size = 1.0 / 8.0;
+        let note = 60u8;
+        let velocity = 100.0 / 127.0;
+
+        let step_len =
+            (step_size * 4.0 / tempo.max(0.00001) * 60.0 * sample_rate as f64)
+                .round() as i64;
+        let sequence_length = step_len * n as i64;
 
         for i in 0..buffer.samples() {
-            let sample_position =
-                ((sample_position_start + i as i64) % (n as i64)) as usize;
-            let necklace = &self.necklaces[pattern_index];
+            let sample_position = sample_position_start + i as i64;
 
-            if necklace.is_onset_at(sample_position) {
+            let wrapped_pos =
+                sample_position.rem_euclid(sequence_length.max(1));
+            if wrapped_pos % step_len != 0 {
+                continue;
+            }
+
+            let step_index = (wrapped_pos / step_len) as usize;
+
+            if necklace.is_onset_at(step_index) {
                 context.send_event(NoteEvent::NoteOn {
-                    timing:   sample_position as u32,
+                    timing: sample_position as u32,
                     voice_id: None,
-                    channel:  0,
-                    note:     60,
-                    velocity: 0.5,
+                    channel: 0,
+                    note,
+                    velocity,
                 });
             } else {
                 context.send_event(NoteEvent::NoteOff {
-                    timing:   sample_position as u32,
+                    timing: sample_position as u32,
                     voice_id: None,
-                    channel:  0,
-                    note:     60,
-                    velocity: 0.5,
+                    channel: 0,
+                    note,
+                    velocity,
                 });
             }
         }
